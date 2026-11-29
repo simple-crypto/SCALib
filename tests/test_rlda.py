@@ -115,8 +115,16 @@ def test_information():
     # pi bounds should be exact bounds as t=0
     it.fit_u(test_traces, test_labels.astype(np.uint64))
     pi = it.get_information()
-    pi_ref = nb + np.log2(prs[np.arange(n_test), test_labels]).mean()
+    log2_prs = np.log2(prs[np.arange(n_test), test_labels])
+    pi_ref = nb + log2_prs.mean()
     assert np.allclose(pi, pi_ref)
+
+    # with t=0 the bounds are exact, so the lower and upper deviations
+    # are both the std of the log probabilities of the true class
+    dev_l, dev_h, n = it.get_deviation()
+    assert n == n_test
+    assert np.allclose(dev_l, log2_prs.std())
+    assert np.allclose(dev_h, log2_prs.std())
 
 
 def test_rlda_fail_empty_classes():
