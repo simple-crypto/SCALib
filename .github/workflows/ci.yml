@@ -35,8 +35,8 @@ jobs:
       - name: wheels Linux ${{ matrix.arch }}
         uses: pypa/cibuildwheel@v2.22.0
         env:
-          CARGO_TARGET_DIR: "/host${{ runner.temp }}/cargo_build"
-          CARGO_HOME: "/host${{ runner.temp }}/cargo_home"
+          CARGO_TARGET_DIR: "${{ runner.temp }}/cargo_build"
+          CARGO_HOME: "${{ runner.temp }}/cargo_home"
           CIBW_PLATFORM: "linux"
           CIBW_ENVIRONMENT_LINUX: "SCALIB_NTL=1 RUST_BACKTRACE=1 SCALIB_X86_64_V3=1"
       - uses: actions/upload-artifact@v4
@@ -142,7 +142,7 @@ jobs:
           path: |
             ${{ runner.temp }}/cargo_build
             ${{ runner.temp }}/cargo_home
-          key: linux-wheel-cache-rust-build-cargo-v1-${{ matrix.arch}}
+          key: linux-wheel-cache-rust-build-cargo-v1
       # Even though we don't explicitly run python, we install it to be
       # sure that PyO3 can build properly (if needed).
       - uses: actions/setup-python@v3
@@ -190,16 +190,16 @@ jobs:
 
   build_wheel_macos:
     name: Build wheels on Mac Os (${{ matrix.vers }})
-    # macos-13 is on x86_64 and macos-14 is on arm64
+    # macos-26 is on arm64 and macos-26-intel is on x86_64
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - vers: arm64
-            os: macos-14
+            os: macos-26
           - vers: x86_64
-            os: macos-13
+            os: macos-26-intel
     steps:
       - uses: actions/checkout@v3
       - uses: actions/cache@v3
@@ -207,15 +207,15 @@ jobs:
           path: |
             ${{ runner.temp }}/cargo_build
             ${{ runner.temp }}/cargo_home
-          key: macos-wheel-cache-rust-build-cargo-v1-${{ matrix.arch}}
+          key: macos-wheel-cache-rust-build-cargo-v1-${{ matrix.vers}}
       - uses: actions/setup-python@v3
         with:
           python-version: "3.10"
       - name: wheels Mac Os ${{ matrix.vers }}
         uses: pypa/cibuildwheel@v2.22.0
         env:
-          CARGO_TARGET_DIR: "${{ runner.temp }}\\cargo_build"
-          CARGO_HOME: "${{ runner.temp }}\\cargo_home"
+          CARGO_TARGET_DIR: "${{ runner.temp }}/cargo_build"
+          CARGO_HOME: "${{ runner.temp }}/cargo_home"
           CIBW_PLATFORM: "macos"
           CIBW_TEST_COMMAND: pytest {project}/tests
           CIBW_TEST_REQUIRES: "-r tests/requirements.txt"
