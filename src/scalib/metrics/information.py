@@ -102,4 +102,4 @@ class RLDAInformationEstimator:
         """Compute the approximate deviation of the information estimator for the lower and upper bound.
         Returns the deviation of the lower bound, the upper bound, and the number of traces used for the estimation.
         """
-        raise self._inner.get_deviation()
+        return self._inner.get_deviation()
